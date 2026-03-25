@@ -14,6 +14,7 @@ option(SPSC_RING_BUILD_TESTS "Build tests" ON)
 option(SPSC_RING_BUILD_BENCH "Build benchmarks" ON)
 
 if(SPSC_RING_BUILD_TESTS)
+    enable_testing()
     add_subdirectory(tests)
 endif()
 

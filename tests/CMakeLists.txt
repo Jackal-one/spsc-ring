@@ -15,5 +15,4 @@ if(SPSC_RING_SANITIZER)
     target_link_options(spsc_ring_test PRIVATE -fsanitize=${SPSC_RING_SANITIZER})
 endif()
 
-enable_testing()
 add_test(NAME spsc_ring_test COMMAND spsc_ring_test)
