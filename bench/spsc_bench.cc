@@ -255,4 +255,6 @@ int main(int argc, char* argv[]) {
     params.capacity = 64;
     params.iterations = 1'000'000;
     bench<RoundTrip, uint32_t>(params);
+
+    return 0;
 }
