@@ -67,8 +67,7 @@ struct alignas(detail::kCacheLineSize) SPSCByteQueue {
           buffer_(2 * capacity_, 0, alloc) {}
 
     template <typename WriteFn>
-    MGC_NODISCARD MGC_FORCE_INLINE bool try_write(
-        size_t write_size, WriteFn&& fn) noexcept {
+    MGC_NODISCARD MGC_FORCE_INLINE bool try_write(size_t write_size, WriteFn&& fn) noexcept {
         const size_t head_pos = head_.load(std::memory_order_relaxed);
 
         if (MGC_UNLIKELY(capacity_ - (head_pos - tail_cache_) < write_size)) {
