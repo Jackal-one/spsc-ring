@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+//
 // SPSC queue benchmark: throughput & round-trip latency.
 //
 // Usage: spsc_bench cpu_producer cpu_consumer
@@ -8,7 +10,7 @@
 #include <numeric>
 #include <thread>
 
-#include <mgc/spsc_queue.h>
+#include <mgc/spsc_byte_queue.h>
 #include <boost/lockfree/spsc_queue.hpp>
 #include "third_party/atomic_queue/atomic_queue.h"
 #include "third_party/dro/spsc-queue.hpp"
@@ -111,7 +113,7 @@ struct AtomicQueueAdapter {
 template <typename T>
 struct MgicalAdapter {
     static constexpr const char* name() { return "mgc"; }
-    mgc::SPSCQueue<> q;
+    mgc::SPSCByteQueue<> q;
     explicit MgicalAdapter(const size_t cap) : q(cap * sizeof(T)) {}
     void push(const T v) {
         q.write(sizeof(T), [&](uint8_t* b, size_t) { new (b) T(v); });

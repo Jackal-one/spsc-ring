@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Configure
-        run: cmake -B build -DSPSC_QUEUE_BUILD_TESTS=ON -DSPSC_QUEUE_BUILD_BENCH=OFF -DSPSC_QUEUE_CLANG_TIDY=ON -DCMAKE_CXX_COMPILER=clang++-18
+        run: cmake -B build -DMGC_BUILD_TESTS=ON -DMGC_BUILD_BENCH=OFF -DMGC_CLANG_TIDY=ON -DCMAKE_CXX_COMPILER=clang++-18
       - name: Build
         run: cmake --build build
 
@@ -32,7 +32,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Configure
-        run: cmake -B build -DSPSC_QUEUE_BUILD_TESTS=ON -DSPSC_QUEUE_BUILD_BENCH=OFF -DCMAKE_CXX_COMPILER=${{ matrix.cxx }}
+        run: cmake -B build -DMGC_BUILD_TESTS=ON -DMGC_BUILD_BENCH=OFF -DCMAKE_CXX_COMPILER=${{ matrix.cxx }}
       - name: Build
         run: cmake --build build
       - name: Test
@@ -50,7 +50,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Configure
         run: >
-          cmake -B build -DSPSC_QUEUE_BUILD_TESTS=ON -DSPSC_QUEUE_BUILD_BENCH=OFF
+          cmake -B build -DMGC_BUILD_TESTS=ON -DMGC_BUILD_BENCH=OFF
           -DCMAKE_CXX_COMPILER=clang++-18
           -DCMAKE_CXX_FLAGS="${{ matrix.flags }}"
       - name: Build

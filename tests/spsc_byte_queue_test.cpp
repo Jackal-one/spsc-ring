@@ -1,31 +1,33 @@
+// SPDX-License-Identifier: MIT
+
 #define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
 #include <doctest/doctest.h>
-#include <mgc/spsc_queue.h>
+#include <mgc/spsc_byte_queue.h>
 
 #include <cstring>
 #include <random>
 #include <thread>
 #include <type_traits>
 
-using SPSCQueue = mgc::SPSCQueue<>;
+using SPSCByteQueue = mgc::SPSCByteQueue<>;
 
 TEST_CASE("constructor and type properties") {
-    const SPSCQueue zero_q(0);
+    const SPSCByteQueue zero_q(0);
     CHECK(zero_q.capacity() == 1);
     CHECK(zero_q.empty());
 
-    const SPSCQueue rounded_q(100);
+    const SPSCByteQueue rounded_q(100);
     CHECK(rounded_q.capacity() == 128);
 
-    static_assert(!std::is_copy_constructible<SPSCQueue>::value, "");
-    static_assert(!std::is_copy_assignable<SPSCQueue>::value, "");
-    static_assert(!std::is_move_constructible<SPSCQueue>::value, "");
-    static_assert(!std::is_move_assignable<SPSCQueue>::value, "");
+    static_assert(!std::is_copy_constructible<SPSCByteQueue>::value, "");
+    static_assert(!std::is_copy_assignable<SPSCByteQueue>::value, "");
+    static_assert(!std::is_move_constructible<SPSCByteQueue>::value, "");
+    static_assert(!std::is_move_assignable<SPSCByteQueue>::value, "");
 }
 
 TEST_CASE("read write correctness") {
     constexpr size_t size = 64;
-    SPSCQueue q(size);
+    SPSCByteQueue q(size);
 
     CHECK(q.capacity() == size);
     CHECK(q.empty());
@@ -54,7 +56,7 @@ TEST_CASE("read write correctness") {
 
 TEST_CASE("multi-message FIFO with wrap") {
     constexpr size_t size = 64;
-    SPSCQueue q(size);
+    SPSCByteQueue q(size);
 
     CHECK(q.try_write(60, [](uint8_t* dst, size_t len) { std::memset(dst, 0xAA, len); }));
     CHECK(q.try_read([](const uint8_t* src, size_t) -> size_t {
@@ -108,7 +110,7 @@ TEST_CASE("multi-message FIFO with wrap") {
 TEST_CASE("concurrent producer consumer") {
     const uint32_t num_messages = 100'000;
     const size_t header_size = 2 * sizeof(uint32_t);
-    SPSCQueue q(size_t{64} * 1024);
+    SPSCByteQueue q(size_t{64} * 1024);
 
     std::thread producer([&] {
         std::mt19937 rng;

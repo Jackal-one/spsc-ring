@@ -6,13 +6,13 @@ FetchContent_Declare(doctest
 )
 FetchContent_MakeAvailable(doctest)
 
-add_executable(spsc_queue_test spsc_queue_test.cpp)
-target_link_libraries(spsc_queue_test PRIVATE spsc_queue doctest::doctest)
+add_executable(spsc_byte_queue_test spsc_byte_queue_test.cpp)
+target_link_libraries(spsc_byte_queue_test PRIVATE spsc_byte_queue doctest::doctest)
 
-option(SPSC_QUEUE_SANITIZER "Build with sanitizers (asan, tsan, ubsan)" "")
-if(SPSC_QUEUE_SANITIZER)
-    target_compile_options(spsc_queue_test PRIVATE -fsanitize=${SPSC_QUEUE_SANITIZER} -fno-omit-frame-pointer)
-    target_link_options(spsc_queue_test PRIVATE -fsanitize=${SPSC_QUEUE_SANITIZER})
+option(MGC_SANITIZER "Build with sanitizers (asan, tsan, ubsan)" "")
+if(MGC_SANITIZER)
+    target_compile_options(spsc_byte_queue_test PRIVATE -fsanitize=${MGC_SANITIZER} -fno-omit-frame-pointer)
+    target_link_options(spsc_byte_queue_test PRIVATE -fsanitize=${MGC_SANITIZER})
 endif()
 
-add_test(NAME spsc_queue_test COMMAND spsc_queue_test)
+add_test(NAME spsc_byte_queue_test COMMAND spsc_byte_queue_test)
