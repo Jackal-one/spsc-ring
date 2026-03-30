@@ -8,7 +8,7 @@
 #include <numeric>
 #include <thread>
 
-#include <spsc_ring/spsc_ring.h>
+#include <mgc/spsc_queue.h>
 #include <boost/lockfree/spsc_queue.hpp>
 #include "third_party/atomic_queue/atomic_queue.h"
 #include "third_party/dro/spsc-queue.hpp"
@@ -109,17 +109,17 @@ struct AtomicQueueAdapter {
 };
 
 template <typename T>
-struct SpscRingAdapter {
-    static constexpr const char* name() { return "spsc_ring"; }
-    spsc_ring::SPSCRingBuffer<> q;
-    explicit SpscRingAdapter(const size_t cap) : q(cap * sizeof(T)) {}
+struct MgicalAdapter {
+    static constexpr const char* name() { return "mgc"; }
+    mgc::SPSCQueue<> q;
+    explicit MgicalAdapter(const size_t cap) : q(cap * sizeof(T)) {}
     void push(const T v) {
-        q.write(sizeof(T), [&](std::span<std::byte> b) { new (b.data()) T(v); });
+        q.write(sizeof(T), [&](uint8_t* b, size_t) { new (b) T(v); });
     }
     T pop() {
         T v;
-        q.read([&](std::span<const std::byte> b) {
-            v = *reinterpret_cast<const T*>(b.data());
+        q.read([&](const uint8_t* b, size_t) {
+            v = *reinterpret_cast<const T*>(b);
             return sizeof(T);
         });
         return v;
@@ -234,7 +234,7 @@ void bench(const Params& params) {
     run_bench<Bench, FollyAdapter<T>, T>(params);
     run_bench<Bench, MoodycamelAdapter<T>, T>(params);
     run_bench<Bench, AtomicQueueAdapter<T>, T>(params);
-    run_bench<Bench, SpscRingAdapter<T>, T>(params);
+    run_bench<Bench, MgicalAdapter<T>, T>(params);
 }
 
 int main(int argc, char* argv[]) {

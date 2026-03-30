@@ -1,6 +1,6 @@
-# spsc_ring
+# spsc_queue
 
-A high-performance, lock-free SPSC byte ring buffer for C++20. Header-only, zero dependencies.
+A high-performance, lock-free SPSC byte queue for C++20. Header-only, zero dependencies.
 
 - **Zero-copy** — write and read directly into the buffer via lambda callbacks
 - **Variable-size messages** — not limited to fixed-size elements
@@ -9,32 +9,30 @@ A high-performance, lock-free SPSC byte ring buffer for C++20. Header-only, zero
 ## Usage
 
 ```cpp
-#include <spsc_ring/spsc_ring.h>
+#include <mgc/spsc_queue.h>
 
-spsc_ring::SPSCRingBuffer<> ring(2 * 1024 * 1024);
-
-struct Message { uint64_t ts; uint32_t id; };
-Message msg{42, 1};
+mgc::SPSCQueue<> q(1 * 1024 * 1024);
 
 // Producer thread
-ring.try_write(sizeof(msg), [&](std::span<std::byte> dst) {
-    std::memcpy(dst.data(), &msg, sizeof(msg));
+q.write(4 + payload_len, [&](std::span<std::byte> dst) {
+    std::memcpy(dst.data(), &payload_len, 4);
+    std::memcpy(dst.data() + 4, payload_ptr, payload_len);
 });
 
 // Consumer thread
-ring.try_read([](std::span<const std::byte> src) -> size_t {
-    Message msg;
-    std::memcpy(&msg, src.data(), sizeof(Message));
-    // process msg...
-    return sizeof(Message);
+q.read([](std::span<const std::byte> src) -> size_t {
+    uint32_t len;
+    std::memcpy(&len, src.data(), 4);
+    process(src.data() + 4, len);
+    return 4 + len;
 });
 ```
 
 ## Build
 
 ```cmake
-add_subdirectory(spsc_ring)
-target_link_libraries(your_target PRIVATE spsc_ring)
+add_subdirectory(spsc_queue)
+target_link_libraries(your_target PRIVATE spsc_queue)
 ```
 
 ## License
