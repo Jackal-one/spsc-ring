@@ -108,7 +108,7 @@ TEST_CASE("multi-message FIFO with wrap") {
 TEST_CASE("concurrent producer consumer") {
     const uint32_t num_messages = 100'000;
     const size_t header_size = 2 * sizeof(uint32_t);
-    SPSCQueue q(64 * 1024);
+    SPSCQueue q(size_t{64} * 1024);
 
     std::thread producer([&] {
         std::mt19937 rng;
